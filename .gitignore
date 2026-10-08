@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+convidados.json
+convidados.json.tmp
+config.json
+static/fonts/
+static/images/
+static/images/uploads/
+*.log
