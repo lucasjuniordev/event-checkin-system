@@ -1,11 +1,25 @@
 # Check-in de Eventos
 
-Aplicação local para organizar a lista de convidados e acompanhar a chegada dos participantes em um evento.
+Aplicação genérica para organizar convidados, acompanhar o credenciamento e gerar a lista de presentes.
 
 ## O que foi desenvolvido
 
-A ferramenta permite consultar convidados, marcar presenças, importar listas de planilha e exportar em PDF a relação de participantes presentes. Foi preparada uma versão genérica para demonstração, sem identidade de uma organização específica.
+A versão local em Flask oferece cadastro, busca, filtros, check-in, importação de planilhas `.xlsx` e exportação PDF. Os dados locais ficam em `convidados.json`.
 
-## Estado atual
+## Demonstração privada
 
-Os dados ficam na máquina em que a aplicação é usada. O projeto não depende de um serviço online para o fluxo local de credenciamento.
+- Interface demonstrativa: https://checkin.lucasjrdev.com
+- Proteção: Cloudflare Access, liberada somente para o e-mail autorizado, com sessão de 24 horas.
+- A demo usa nomes fictícios e guarda alterações no armazenamento local do navegador. Não envia nem persiste dados em servidor.
+- A tela permite cadastrar convidados, buscar, filtrar, marcar presença e imprimir/salvar a lista em PDF.
+- A importação Excel permanece disponível na aplicação Flask local, não nesta demo.
+
+## Executar localmente
+
+```powershell
+py -m venv .venv
+.venv\Scripts\python.exe -m pip install -r .requirements.txt
+.venv\Scripts\python.exe app.py
+```
+
+Abra http://127.0.0.1:5000. O site privado é implantado automaticamente por Workers Builds a partir da branch `main`.
