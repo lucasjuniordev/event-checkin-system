@@ -1,29 +1,11 @@
 # Check-in de Eventos
 
-Aplicação local para organizar uma lista de convidados, confirmar presenças e exportar a relação de participantes presentes em PDF.
+Aplicação local para organizar a lista de convidados e acompanhar a chegada dos participantes em um evento.
 
-## Executar
+## O que foi desenvolvido
 
-Requisitos: Python 3.10 ou superior.
+A ferramenta permite consultar convidados, marcar presenças, importar listas de planilha e exportar em PDF a relação de participantes presentes. Foi preparada uma versão genérica para demonstração, sem identidade de uma organização específica.
 
-```powershell
-py -m venv .venv
-.venv\Scripts\python.exe -m pip install -r .requirements.txt
-.venv\Scripts\python.exe app.py
-```
+## Estado atual
 
-Abra `http://127.0.0.1:5000`. Para trocar o nome exibido no evento, defina `CHECKIN_EVENT_NAME` antes de iniciar o servidor. Os dados ficam em `convidados.json`, na máquina local, e não entram no Git.
-
-## Verificar
-
-```powershell
-.venv\Scripts\python.exe -m unittest -v
-```
-
-## Lista por planilha
-
-Importe um arquivo `.xlsx` com cabeçalhos na primeira linha e, nas três primeiras colunas, nome, organização e função. A importação acrescenta novas pessoas e ignora duplicatas sem apagar as presenças já registradas. Também é possível adicionar alguém manualmente.
-
-## Limites
-
-O servidor escuta apenas em `127.0.0.1` e foi feito para uso local em um computador. Não exponha a aplicação à internet nem use dados reais em um servidor compartilhado sem adicionar autenticação, proteção da lista e armazenamento apropriado.
+Os dados ficam na máquina em que a aplicação é usada. O projeto não depende de um serviço online para o fluxo local de credenciamento.
