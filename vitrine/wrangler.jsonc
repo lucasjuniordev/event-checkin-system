@@ -1,0 +1,14 @@
+{
+  // a vitrine pública Na Lista (dados fictícios). Worker próprio, separado do event-checkin-system,
+  // que segue atrás do Access em checkin.lucasjrdev.com
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "na-lista-vitrine",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "convidados.lucasjrdev.com", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

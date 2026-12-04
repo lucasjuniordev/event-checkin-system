@@ -1,0 +1,31 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(3rem, 5vw + 1rem, 5.75rem);
+  --text-section: clamp(2.25rem, 2.5vw + 1rem, 3.75rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(68% 0.17 27); --color-success: oklch(80% 0.12 165);
+  --container: 1360px; --gutter: 56px; --gap-columns: 32px; --section-gap-s: 104px; --section-gap: 136px; --section-gap-l: 168px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* a marca Na Lista: noite, ouro de carimbo e o violeta do cordão */
+  --color-paper: #08070e; --color-paper-2: #110f19; --color-paper-3: #18151f; --color-paper-4: #201c29;
+  --color-ink: #f4f1ea; --color-ink-2: #bdb8c8; --color-muted: #8a8498;
+  --color-rule: rgba(244, 241, 234, .08); --color-rule-2: rgba(244, 241, 234, .16);
+  --color-accent: #f0c674; --color-accent-2: #f6d48e; --color-accent-ink: #1a1408; --color-focus: #f0c674;
+  --color-violet: #8b6cff; --color-green: #5fd3a8;
+  --color-ink-bright: #fffaf0; --color-on-ink: #120f19; --color-on-ink-2: #5d566b;
+  --color-placeholder: #6e6880; --color-field-edge: #6b6578; --color-off: #3c3747; --color-shade: #050409;
+  --color-print-paper: #fffdf8; --color-print-ink: #111; --color-print-2: #555; --color-print-rule: #ddd;
+  --font-display: 'Instrument Serif', ui-serif, Georgia, serif; --font-body: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
+  --display-weight: 400;
+  --radius-card: 20px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.015em;
+
+  /* nomes antigos da portaria, apontando para os tokens */
+  --noite: var(--color-paper); --placa: var(--color-paper-2); --placa2: var(--color-paper-3); --placa3: var(--color-paper-4);
+  --linha: var(--color-rule); --tinta: var(--color-ink); --tinta2: var(--color-ink-2); --apagada: var(--color-muted);
+  --ouro: var(--color-accent); --ouro2: #d9ad5b; --violeta: var(--color-violet);
+  --serif: var(--font-display); --sans: var(--font-body);
+}
