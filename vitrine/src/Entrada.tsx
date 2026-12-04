@@ -80,7 +80,7 @@ export function Entrada() {
 
       <footer className="en-pe container">
         <Logo />
-        <p>Esta é uma réplica não fiel do sistema de controle de convidados que desenvolvi para os eventos da Record Brasília. Para a demonstração, ele ganhou outra marca e dados inventados: a Rede Aurora, o Prêmio Aurora e os convidados não existem. Tudo fica salvo só neste navegador, e a foto foi gerada por IA no Google Flow.</p>
+        <p>Versão de demonstração do sistema de portaria que criei para os eventos da Record Brasília, refeita com marca, evento e convidados fictícios. Nenhum dado real é usado, e o que você muda aqui fica só neste navegador. Foto gerada por IA.</p>
       </footer>
     </div>
   )
@@ -129,7 +129,7 @@ function PortaDeTeste({ guests, marcar }: { guests: Guest[]; marcar: (id: string
                 : <button className="bt bt-fantasma" onClick={() => entrar(g)} aria-label={`Dar entrada a ${g.nome}`}>Dar entrada</button>}
             </li>
           ))}
-          {!achados.length && <li className="nada">Ninguém com “{busca}”. Na portaria, dá para cadastrar na hora.</li>}
+          {!achados.length && <li className="nada">Ninguém com “{busca}”. Na portaria, você cadastra na hora.</li>}
         </ul>
         <p className="porta-aviso" role="status">{aviso}</p>
       </div>
