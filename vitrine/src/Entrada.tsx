@@ -1,165 +1,167 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { CATS, seed, toMin, hhmm } from './data'
-import { CredenciaisNoAr, CredencialViva } from './Credenciais3D'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { CATS, COR, EVENTO, norm, type Guest } from './data'
+import { agora, useGuests } from './store'
+import { fontes, frente } from './badge'
+import { CredencialViva } from './Credenciais3D'
 import { Portaria } from './Portaria'
 import { Logo } from './Logo'
 import './entrada.css'
 
-/* Apresentação "Uma noite na porta": a rolagem anda o relógio de 18:00 a 23:59 e a contagem de quem entrou.
-   Fotos do Google Flow (sem rosto), credenciais em three.js e o próprio app rodando dentro da moldura. */
+/* Apresentação sem roteiro de rolagem: a porta de teste no topo (achar um nome e dar entrada),
+   a portaria de verdade logo abaixo, as seis credenciais e a noite em três horários. */
 
-type Foto = 'entrada' | 'maos' | 'salao' | 'credenciais' | 'fim'
-type Cap = { hora: string; tipo: 'hero' | 'foto' | 'tela' | 'cred' | 'fim'; foto?: Foto; luz?: number; foco?: string; titulo: string; texto?: string; itens?: string[]; quadro?: string }
-
-const ROTEIRO: Cap[] = [
-  { hora: '18:00', tipo: 'hero', titulo: 'Seu nome está na lista.', texto: 'O Na Lista é a portaria dos eventos da Rede Aurora: a lista inteira na mão de quem está na porta, com busca, entrada num toque e a contagem da noite ao vivo.' },
-  { hora: '18:50', tipo: 'foto', foto: 'entrada', foco: '50% 60%', titulo: 'A porta abre às 19h. A fila chega antes.', texto: '480 convidados, seis credenciais e uma recepção só.' },
-  { hora: '19:10', tipo: 'tela', foto: 'entrada', luz: 0.22, quadro: 'lista', titulo: 'Achou antes de terminar de digitar.', texto: 'A busca ignora acento e procura por nome, empresa ou mesa.', itens: ['Índice de A a Z para a lista inteira', 'Enter dá entrada no nome escolhido'] },
-  { hora: '19:40', tipo: 'foto', foto: 'maos', foco: '45% 50%', titulo: 'Um toque, e a pessoa entra.', texto: 'O horário fica registrado na hora. Errou? Desfaz no próprio aviso.' },
-  { hora: '20:10', tipo: 'cred', foto: 'maos', luz: 0.16, titulo: 'Cada credencial conta quem chegou.', texto: 'Categoria, mesa e o recado de quem está na sua frente: acompanhante, acesso pela rampa, entrevista no tapete.', itens: ['VIP, Elenco, Imprensa, Patrocínio, Convidado e Equipe', 'Carimbo dourado com a hora da entrada'] },
-  { hora: '20:45', tipo: 'foto', foto: 'salao', foco: '50% 40%', titulo: 'Lá dentro, a noite se conta sozinha.' },
-  { hora: '21:15', tipo: 'tela', foto: 'salao', luz: 0.2, quadro: 'painel', titulo: 'O painel da noite.', texto: 'Quantos já entraram, o pico de chegadas e quem ainda falta, por credencial.', itens: ['Chegadas a cada 15 minutos', 'Últimas entradas em tempo real'] },
-  { hora: '21:50', tipo: 'foto', foto: 'credenciais', foco: '40% 50%', titulo: 'Planilha entra, PDF sai.', texto: 'Importe a lista do Excel antes do evento e salve o PDF dos presentes quando a porta fechar.' },
-  { hora: '23:59', tipo: 'fim', foto: 'fim', foco: '50% 55%', luz: 0.42, titulo: 'A festa acabou.\nA lista fechou certinha.' },
+const NOITE = [
+  { hora: '18:00', titulo: 'A planilha entra.', texto: 'Importe a lista do Excel. Basta a coluna Nome; empresa, mesa e credencial vêm junto se estiverem lá.' },
+  { hora: '19:00', titulo: 'A porta abre.', texto: 'A busca ignora acento, Enter dá entrada e quem não está na lista é cadastrado na hora.' },
+  { hora: '23:59', titulo: 'O PDF sai.', texto: 'Quando a porta fecha, a lista dos presentes vira um PDF com o horário de cada entrada.' },
 ]
-const INI = toMin('18:00'), FIM = toMin('23:59')
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 
 export function Entrada() {
-  const lista = useMemo(seed, [])
-  // as credenciais da abertura: uma de cada categoria primeiro, depois as outras
-  const pessoas = useMemo(() => {
-    const um = CATS.map((c) => lista.find((g) => g.cat === c)!)
-    return [...um, ...lista.filter((g) => g.cat !== 'Equipe').slice(40, 46)].map((g) => ({ ...g, chegou: null }))
-  }, [lista])
-  const chegadas = useMemo(() => lista.filter((g) => g.chegou).map((g) => toMin(g.chegou!)).sort((a, b) => a - b), [lista])
-  const destaque = useMemo(() => ['VIP', 'Imprensa', 'Elenco', 'Patrocínio'].map((c) => lista.find((g) => g.cat === c && g.obs) ?? lista.find((g) => g.cat === c)!), [lista])
-  const [vez, setVez] = useState(0)
-  useEffect(() => { const t = setInterval(() => setVez((v) => v + 1), 2800); return () => clearInterval(t) }, [])
-  const naVez = destaque[vez % destaque.length]
-  // a moldura mostra a busca sendo digitada quando o capítulo da lista está na tela
-  const [quadro, setQuadro] = useState('')
-  const [digitado, setDigitado] = useState('')
-  useEffect(() => {
-    if (quadro !== 'lista') { setDigitado(''); return }
-    const alvo = 'cami'; let i = 0
-    const t = setInterval(() => { i++; setDigitado(alvo.slice(0, i)); if (i >= alvo.length) clearInterval(t) }, 320)
-    return () => clearInterval(t)
-  }, [quadro])
-
-  const secoes = useRef<(HTMLElement | null)[]>([])
-  const camadas = useRef<(HTMLDivElement | null)[]>([])
-  const moldura = useRef<HTMLDivElement>(null)
-  const relogio = useRef<HTMLSpanElement>(null)
-  const contador = useRef<HTMLSpanElement>(null)
-  const trilho = useRef<HTMLSpanElement>(null)
-  const fuga = useRef(0)
-
-  useEffect(() => {
-    let raf = 0
-    const passo = () => {
-      raf = 0
-      const meio = innerHeight * 0.5
-      // posição contínua no roteiro: capítulo i + quanto dele já passou
-      let pos = 0
-      secoes.current.forEach((s, i) => {
-        if (!s) return
-        const r = s.getBoundingClientRect()
-        const p = clamp((meio - r.top) / r.height)
-        s.style.setProperty('--p', p.toFixed(4))
-        if (r.top <= meio) pos = i + p
-      })
-      fuga.current = clamp(pos / 0.9)
-      camadas.current.forEach((c, i) => {
-        if (!c) return
-        const d = Math.abs(pos - (i + 0.5))
-        const o = clamp(1 - (d - 0.45) / 0.22)
-        c.style.opacity = o.toFixed(3)
-        c.style.setProperty('--z', (1.12 - clamp(pos - i) * 0.1).toFixed(4))
-      })
-      // a moldura com o app aparece nos capítulos "tela"
-      const telas = ROTEIRO.map((c, i) => (c.tipo === 'tela' ? i : -1)).filter((i) => i >= 0)
-      const perto = telas.reduce((a, i) => (Math.abs(pos - (i + 0.5)) < Math.abs(pos - (a + 0.5)) ? i : a), telas[0])
-      const m = moldura.current
-      if (m) {
-        const d = Math.abs(pos - (perto + 0.5))
-        m.style.opacity = clamp(1 - (d - 0.32) / 0.16).toFixed(3)
-        m.dataset.quadro = ROTEIRO[perto].quadro
-        setQuadro(d < 0.45 ? ROTEIRO[perto].quadro ?? '' : '')
-        m.style.setProperty('--sobe', `${(pos - (perto + 0.5)) * -60}px`)
-      }
-      // relógio e contagem
-      const i = Math.min(ROTEIRO.length - 1, Math.floor(pos)), t = pos - i
-      const a = toMin(ROTEIRO[i].hora), b = i + 1 < ROTEIRO.length ? toMin(ROTEIRO[i + 1].hora) : FIM
-      const min = Math.min(FIM, lerp(a, b, clamp(t)))
-      if (relogio.current) relogio.current.textContent = hhmm(min)
-      if (contador.current) {
-        let n = 0; while (n < chegadas.length && chegadas[n] <= min) n++
-        contador.current.textContent = String(n)
-      }
-      if (trilho.current) trilho.current.style.width = `${((min - INI) / (FIM - INI)) * 100}%`
-    }
-    const pedir = () => { if (!raf) raf = requestAnimationFrame(passo) }
-    passo()
-    addEventListener('scroll', pedir, { passive: true }); addEventListener('resize', pedir)
-    return () => { cancelAnimationFrame(raf); removeEventListener('scroll', pedir); removeEventListener('resize', pedir) }
-  }, [chegadas])
+  const { guests, marcar } = useGuests()
+  const dentro = guests.filter((g) => g.chegou).length
+  const irPara = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   return (
     <div className="en">
-      <header className="en-top">
+      <header className="en-top container">
         <a href="#/" aria-label="Na Lista, início"><Logo /></a>
-        <span className="en-marca">uma ferramenta da <b>Rede Aurora</b></span>
-        <a className="bt bt-claro" href="#/portaria">Abrir a portaria</a>
+        <span className="en-marca">uma ferramenta da Rede Aurora</span>
+        <a className="bt bt-fantasma" href="#/portaria">Abrir a portaria</a>
       </header>
 
-      <div className="en-palco" aria-hidden="true">
-        <div className="en-aurora" />
-        {ROTEIRO.map((c, i) => (
-          <div key={i} ref={(el) => { camadas.current[i] = el }} className="en-foto"
-            style={{ '--luz': c.luz ?? 0.85, '--foco': c.foco ?? '50% 50%', ...(c.foto ? { '--img': `image-set(url(/fotos/${c.foto}-1280.webp) 1x, url(/fotos/${c.foto}-2560.webp) 2x)` } : {}) } as CSSProperties} />
-        ))}
-        <CredenciaisNoAr pessoas={pessoas} fuga={fuga} />
-        <div className="en-moldura" ref={moldura}>
-          <div className="en-janela"><Portaria vitrine buscaDemo={digitado} /></div>
-        </div>
-        <div className="en-veu" />
-      </div>
-
       <main>
-        {ROTEIRO.map((c, i) => (
-          <section key={i} ref={(el) => { secoes.current[i] = el }} className={`cap cap-${c.tipo}`}>
-            <div className="cap-in">
-              <div className="cap-txt">
-                {c.tipo === 'hero' && <p className="sobre">Controle de convidados da Rede Aurora</p>}
-                {c.tipo !== 'hero' && c.tipo !== 'foto' && <p className="sobre">{c.hora}</p>}
-                {c.tipo === 'hero' ? <h1>{c.titulo}</h1> : <h2>{c.titulo}</h2>}
-                {c.texto && <p className="texto">{c.texto}</p>}
-                {c.itens && <ul>{c.itens.map((t) => <li key={t}>{t}</li>)}</ul>}
-                {c.tipo === 'hero' && <div className="cap-cta"><a className="bt bt-ouro bt-g" href="#/portaria">Abrir a portaria</a><span className="rola">Role para ver a noite</span></div>}
-                {c.tipo === 'fim' && (
-                  <>
-                    <div className="cap-cta"><a className="bt bt-ouro bt-g" href="#/portaria">Abrir a portaria</a></div>
-                    <p className="aviso">Demonstração com dados fictícios. A Rede Aurora e o Prêmio Aurora não existem; as fotos foram geradas por IA.</p>
-                  </>
-                )}
-              </div>
-              {c.tipo === 'cred' && <div className="cap-3d"><CredencialViva pessoa={naVez} /></div>}
+        <section className="en-hero container" aria-labelledby="en-h1">
+          <div className="en-hero-txt">
+            <h1 id="en-h1">Seu nome está na lista.</h1>
+            <p className="en-lead">A lista inteira na mão de quem recebe, com entrada num toque.</p>
+            <div className="en-cta">
+              <a className="bt bt-ouro bt-g" href="#/portaria">Abrir a portaria</a>
+              <button className="lk" onClick={() => irPara('noite')}>Ver a portaria inteira</button>
             </div>
-          </section>
-        ))}
+            <p className="en-conta" aria-live="polite"><b>{dentro}</b> de {guests.length} convidados já entraram no {EVENTO.nome}</p>
+          </div>
+          <PortaDeTeste guests={guests} marcar={marcar} />
+        </section>
+
+        <section id="noite" className="en-app container" aria-labelledby="en-app-t">
+          <div className="en-cab">
+            <h2 id="en-app-t">A noite inteira numa tela.</h2>
+            <p>É o app de verdade, aqui dentro: busque, filtre por credencial, dê entrada e veja o painel mudar.</p>
+          </div>
+          <div className="en-janela"><Portaria vitrine /></div>
+        </section>
+
+        <Credenciais guests={guests} />
+
+        <section className="en-noite container" aria-labelledby="en-noite-t">
+          <figure className="en-foto">
+            <img src="/fotos/credenciais-1280.webp" srcSet="/fotos/credenciais-1280.webp 1280w, /fotos/credenciais-2560.webp 2560w" sizes="(max-width: 60rem) 100vw, 45vw"
+              width={1280} height={720} loading="lazy" alt="Credenciais com cordão violeta arrumadas numa mesa de recepção, antes de a porta abrir" />
+          </figure>
+          <div className="en-noite-txt">
+            <h2 id="en-noite-t">Antes, durante e depois.</h2>
+            <ol>
+              {NOITE.map((n) => (
+                <li key={n.hora}>
+                  <time>{n.hora}</time>
+                  <div><h3>{n.titulo}</h3><p>{n.texto}</p></div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="en-fim container" aria-labelledby="en-fim-t">
+          <h2 id="en-fim-t">A festa acabou.<br />A lista fechou certinha.</h2>
+          <a className="bt bt-ouro bt-g" href="#/portaria">Abrir a portaria</a>
+        </section>
       </main>
 
-      <footer className="en-barra">
-        <span className="hora" ref={relogio}>18:00</span>
-        <span className="conta"><b ref={contador}>0</b> de {lista.length} já entraram</span>
-        <span className="linha">
-          <span className="feito" ref={trilho} />
-          {['19:00', '21:00', '23:00'].map((h) => <i key={h} style={{ left: `${((toMin(h) - INI) / (FIM - INI)) * 100}%` }}>{h.slice(0, 2)}h</i>)}
-        </span>
-        <span className="ficticio">Dados fictícios</span>
+      <footer className="en-pe container">
+        <Logo />
+        <p>Demonstração com dados fictícios, salvos só neste navegador. A Rede Aurora e o Prêmio Aurora não existem; a foto foi gerada por IA no Google Flow.</p>
       </footer>
     </div>
+  )
+}
+
+/** A assinatura da página: ache alguém, veja a credencial e dê entrada. Mexe na mesma lista da portaria. */
+function PortaDeTeste({ guests, marcar }: { guests: Guest[]; marcar: (id: string, h: string | null) => void }) {
+  const [busca, setBusca] = useState('')
+  const [sel, setSel] = useState<string | null>(null)
+  const [aviso, setAviso] = useState('')
+  const q = norm(busca.trim())
+  // sem busca, sugere quem estava na fila ao abrir a página e tem recado (rende uma credencial mais rica);
+  // a sugestão fica fixa, então quem acabou de entrar continua ali com o horário
+  const [fila] = useState(() => guests.filter((g) => !g.chegou && g.obs && g.cat !== 'Equipe').slice(0, 4).map((g) => g.id))
+  const achados = useMemo(() => (q
+    ? guests.filter((g) => norm(`${g.nome} ${g.empresa} ${g.mesa}`).includes(q)).slice(0, 4)
+    : fila.map((id) => guests.find((g) => g.id === id)).filter((g): g is Guest => !!g)), [guests, q, fila])
+  const pessoa = guests.find((g) => g.id === sel) ?? achados[0] ?? null
+
+  function entrar(g: Guest) {
+    if (g.chegou) { setAviso(`${g.nome} já entrou às ${g.chegou}.`); return }
+    const h = agora()
+    marcar(g.id, h); setSel(g.id); setAviso(`${g.nome} entrou às ${h}.`)
+  }
+
+  return (
+    <div className="porta" aria-labelledby="porta-t">
+      <div className="porta-3d"><CredencialViva pessoa={pessoa} /></div>
+      <div className="porta-lado">
+        <p id="porta-t" className="porta-t">Teste a porta: ache alguém e dê entrada.</p>
+        <label className="porta-busca">
+          <span className="visually-hidden">Buscar um convidado</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <input value={busca} placeholder="Nome, empresa ou mesa" autoComplete="off" spellCheck={false}
+            onChange={(e) => { setBusca(e.target.value); setSel(null) }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && pessoa) { e.preventDefault(); entrar(pessoa) } }} />
+        </label>
+        <ul className="porta-lista">
+          {achados.map((g) => (
+            <li key={g.id} className={pessoa?.id === g.id ? 'sel' : ''} style={{ '--c': COR[g.cat] } as CSSProperties}>
+              <button className="quem" aria-pressed={pessoa?.id === g.id} onClick={() => setSel(g.id)}>
+                <strong>{g.nome}</strong><small>{g.cat}, {g.mesa}</small>
+              </button>
+              {g.chegou
+                ? <span className="feito">Entrou {g.chegou}</span>
+                : <button className="bt bt-fantasma" onClick={() => entrar(g)} aria-label={`Dar entrada a ${g.nome}`}>Dar entrada</button>}
+            </li>
+          ))}
+          {!achados.length && <li className="nada">Ninguém com “{busca}”. Na portaria dá para cadastrar na hora.</li>}
+        </ul>
+        <p className="porta-aviso" role="status">{aviso}</p>
+      </div>
+    </div>
+  )
+}
+
+/** As seis credenciais desenhadas de verdade (a mesma arte do 3D), uma pessoa de cada. */
+function Credenciais({ guests }: { guests: Guest[] }) {
+  const [artes, setArtes] = useState<string[]>([])
+  const pessoas = useMemo(() => CATS.map((c) => guests.find((g) => g.cat === c && g.obs) ?? guests.find((g) => g.cat === c)), [guests])
+  const chave = pessoas.map((p) => `${p?.id}${p?.chegou}`).join()
+  useEffect(() => {
+    let vivo = true
+    fontes().then(() => { if (vivo) setArtes(pessoas.map((p) => (p ? frente(p).toDataURL('image/webp', 0.86) : ''))) })
+    return () => { vivo = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chave])
+  return (
+    <section className="en-creds container" aria-labelledby="en-creds-t">
+      <div className="en-cab">
+        <h2 id="en-creds-t">Seis credenciais, uma cor cada.</h2>
+        <p>Quem está na frente da recepção diz a categoria, a mesa e o recado da noite.</p>
+      </div>
+      <ul className="creds">
+        {CATS.map((c, i) => (
+          <li key={c} style={{ '--c': COR[c] } as CSSProperties}>
+            <div className="cred-arte">{artes[i] && <img src={artes[i]} width={640} height={960} alt={`Credencial ${c} de ${pessoas[i]?.nome}`} />}</div>
+            <strong>{c}</strong>
+            <span>{guests.filter((g) => g.cat === c).length} na lista</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { COR, EVENTO, iniciais, type Cat } from './data'
 
 /* A credencial em 3D: corpo com borda dourada, frente e verso desenhados em canvas, cordão violeta.
-   Usada no topo da entrada (várias flutuando) e na portaria (a credencial de quem foi selecionado). */
+   Usada na porta de teste da apresentação e na portaria (a credencial de quem foi selecionado). */
 
 export type Cracha = { nome: string; empresa: string; cat: Cat; mesa: string; chegou: string | null }
 
@@ -56,10 +56,10 @@ export function frente(c: Cracha): HTMLCanvasElement {
   // furo do cordão
   ctx.fillStyle = '#05040a'; rr(ctx, CW / 2 - 70, 44, 140, 26, 13); ctx.fill()
   // cabeçalho
-  ctx.fillStyle = '#f0c674'; ctx.font = '600 22px "Geist Variable", sans-serif'
-  ctx.letterSpacing = '6px'; ctx.fillText(EVENTO.nome.toUpperCase(), 56, 140); ctx.letterSpacing = '0px'
+  ctx.fillStyle = '#f0c674'; ctx.font = '600 28px "Geist Variable", sans-serif'
+  ctx.fillText(EVENTO.nome, 56, 140)
   ctx.fillStyle = 'rgba(244,241,234,.55)'; ctx.font = '400 22px "Geist Variable", sans-serif'
-  ctx.fillText(`${EVENTO.local} · 12.12`, 56, 174)
+  ctx.fillText(`${EVENTO.local}, 12.12`, 56, 174)
   // selo com as iniciais
   ctx.beginPath(); ctx.arc(120, 290, 64, 0, Math.PI * 2); ctx.fillStyle = cor; ctx.fill()
   ctx.fillStyle = '#0d0b16'; ctx.font = '700 50px "Geist Variable", sans-serif'; ctx.textAlign = 'center'
@@ -76,15 +76,15 @@ export function frente(c: Cracha): HTMLCanvasElement {
   codigo(ctx, CW - 56 - 150, CH - 160 - 150 - 26, 150, c.nome)
   // faixa da categoria
   ctx.fillStyle = cor; ctx.fillRect(0, CH - 160, CW, 160)
-  ctx.fillStyle = '#0d0b16'; ctx.font = '700 58px "Geist Variable", sans-serif'; ctx.letterSpacing = '10px'
-  ctx.fillText(c.cat.toUpperCase(), 56, CH - 60); ctx.letterSpacing = '0px'
+  ctx.fillStyle = '#0d0b16'; ctx.font = '700 66px "Geist Variable", sans-serif'
+  ctx.fillText(c.cat, 56, CH - 56)
   // carimbo de entrada
   if (c.chegou) {
     ctx.save(); ctx.translate(CW * 0.66, CH * 0.3); ctx.rotate(-0.18)
     ctx.strokeStyle = '#f0c674'; ctx.lineWidth = 7; rr(ctx, -150, -62, 300, 124, 20); ctx.stroke()
     ctx.fillStyle = '#f0c674'; ctx.textAlign = 'center'
-    ctx.font = '700 30px "Geist Variable", sans-serif'; ctx.letterSpacing = '8px'; ctx.fillText('ENTROU', 4, -8)
-    ctx.letterSpacing = '2px'; ctx.font = '600 46px "Geist Variable", sans-serif'; ctx.fillText(c.chegou, 0, 42)
+    ctx.font = '700 34px "Geist Variable", sans-serif'; ctx.fillText('Entrou', 0, -8)
+    ctx.font = '600 46px "Geist Variable", sans-serif'; ctx.fillText(c.chegou, 0, 42)
     ctx.restore()
   }
   ctx.restore()
@@ -104,8 +104,8 @@ export function verso(): HTMLCanvasElement {
   ctx.textAlign = 'center'; ctx.fillStyle = '#f4f1ea'
   ctx.font = 'italic 400 150px "Instrument Serif", serif'; ctx.fillText('na', CW / 2, CH / 2 - 10)
   ctx.font = '700 120px "Geist Variable", sans-serif'; ctx.fillText('lista', CW / 2, CH / 2 + 110)
-  ctx.fillStyle = '#f0c674'; ctx.font = '600 24px "Geist Variable", sans-serif'; ctx.letterSpacing = '8px'
-  ctx.fillText('REDE AURORA', CW / 2, CH - 90)
+  ctx.fillStyle = '#f0c674'; ctx.font = '600 30px "Geist Variable", sans-serif'
+  ctx.fillText('Rede Aurora', CW / 2, CH - 90)
   ctx.restore()
   return cv
 }
@@ -116,8 +116,8 @@ function cordaoTextura(): THREE.CanvasTexture {
   ctx.fillStyle = '#5b3fd6'; ctx.fillRect(0, 0, 64, 1024)
   ctx.fillStyle = '#7a5cff'; ctx.fillRect(0, 0, 6, 1024); ctx.fillRect(58, 0, 6, 1024)
   ctx.save(); ctx.translate(40, 0); ctx.rotate(Math.PI / 2)
-  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '700 26px "Geist Variable", sans-serif'; ctx.letterSpacing = '6px'
-  for (let y = 20; y < 1024; y += 300) ctx.fillText('REDE AURORA', y, 0)
+  ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = '700 28px "Geist Variable", sans-serif'
+  for (let y = 20; y < 1024; y += 300) ctx.fillText('Rede Aurora', y, 0)
   ctx.restore()
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapT = THREE.RepeatWrapping
   return t

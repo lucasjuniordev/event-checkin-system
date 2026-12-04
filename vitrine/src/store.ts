@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 import { AGORA_DEMO, hhmm, seed, type Guest } from './data'
 
 const KEY = 'na-lista-demo-v1'
@@ -15,24 +15,29 @@ function carregar(): Guest[] {
   return seed()
 }
 
-export function useGuests() {
-  const [guests, setGuests] = useState<Guest[]>(carregar)
-  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(guests)) }, [guests])
-  // outra aba mexeu na lista: acompanha
-  useEffect(() => {
-    const on = (e: StorageEvent) => { if (e.key === KEY) setGuests(carregar()) }
-    addEventListener('storage', on)
-    return () => removeEventListener('storage', on)
-  }, [])
+// uma lista só por aba: a porta de teste da apresentação e a portaria mexem na mesma
+let lista = carregar()
+const ouvintes = new Set<() => void>()
+const avisar = () => ouvintes.forEach((o) => o())
+function mudar(f: (gs: Guest[]) => Guest[]) {
+  lista = f(lista)
+  localStorage.setItem(KEY, JSON.stringify(lista))
+  avisar()
+}
+// outra aba mexeu na lista: acompanha
+addEventListener('storage', (e) => { if (e.key === KEY) { lista = carregar(); avisar() } })
+const assinar = (o: () => void) => { ouvintes.add(o); return () => { ouvintes.delete(o) } }
 
+export function useGuests() {
+  const guests = useSyncExternalStore(assinar, () => lista)
   const marcar = useCallback((id: string, chegou: string | null) =>
-    setGuests((gs) => gs.map((g) => (g.id === id ? { ...g, chegou } : g))), [])
+    mudar((gs) => gs.map((g) => (g.id === id ? { ...g, chegou } : g))), [])
   const adicionar = useCallback((g: Omit<Guest, 'id' | 'chegou'>) => {
     const novo: Guest = { ...g, id: `n${Date.now()}`, chegou: null }
-    setGuests((gs) => [...gs, novo])
+    mudar((gs) => [...gs, novo])
     return novo
   }, [])
-  const substituir = useCallback((lista: Guest[]) => setGuests(lista), [])
-  const reiniciar = useCallback(() => setGuests(seed()), [])
+  const substituir = useCallback((l: Guest[]) => mudar(() => l), [])
+  const reiniciar = useCallback(() => mudar(() => seed()), [])
   return { guests, marcar, adicionar, substituir, reiniciar }
 }

@@ -17,12 +17,12 @@ export const COR: Record<Cat, string> = {
 const NOMES = ['Ana', 'Bruno', 'Camila', 'Diego', 'Elisa', 'Felipe', 'Giovana', 'Heitor', 'Isadora', 'João', 'Karina', 'Lucas', 'Marina', 'Nícolas', 'Olívia', 'Pedro', 'Rafaela', 'Samuel', 'Tainá', 'Vinícius', 'Yasmin', 'Zeca', 'Bianca', 'Caio', 'Débora', 'Enzo', 'Flávia', 'Gustavo', 'Helena', 'Igor', 'Júlia', 'Leonardo', 'Luana', 'Mateus', 'Natália', 'Otávio', 'Paula', 'Renato', 'Sofia', 'Thiago', 'Valentina', 'Wagner', 'Alice', 'Bernardo', 'Clara', 'Davi', 'Estela', 'Fábio', 'Gabriela', 'Hugo', 'Irene', 'Joaquim', 'Larissa', 'Murilo', 'Nara', 'Raul', 'Sabrina', 'Tomás', 'Úrsula', 'Vitor']
 const SOBRENOMES = ['Almeida', 'Barros', 'Cardoso', 'Duarte', 'Esteves', 'Farias', 'Gouveia', 'Holanda', 'Lacerda', 'Macedo', 'Nogueira', 'Pacheco', 'Queiroz', 'Rezende', 'Siqueira', 'Teixeira', 'Valadares', 'Xavier', 'Amaral', 'Bittencourt', 'Castilho', 'Dantas', 'Figueira', 'Guimarães', 'Leite', 'Moraes', 'Novaes', 'Prado', 'Ribas', 'Sampaio', 'Torres', 'Vasconcelos', 'Aragão', 'Brandão', 'Coelho', 'Freire', 'Lins', 'Medeiros', 'Peixoto', 'Rangel']
 const EMPRESAS: Record<Cat, string[]> = {
-  VIP: ['Rede Aurora · Diretoria', 'Banco Altiplano', 'Vértice Seguros', 'Construtora Monólito'],
+  VIP: ['Rede Aurora, Diretoria', 'Banco Altiplano', 'Vértice Seguros', 'Construtora Monólito'],
   Elenco: ['Novela Maré Alta', 'Jornal da Noite', 'Programa Sala de Estar', 'Aurora Esporte'],
   Imprensa: ['Revista Plateia', 'Portal Eixo', 'Rádio Cerrado FM', 'Agência Faro'],
   'Patrocínio': ['Cerrado Motors', 'Café Planalto', 'Lumen Telecom', 'Farmácias Bem+'],
   Convidado: ['Lumen Comunicação', 'Estúdio Norte', 'Instituto Ipê', 'Clube Lago Sul', 'Escola Vereda'],
-  Equipe: ['Rede Aurora · Produção', 'Rede Aurora · Técnica', 'Rede Aurora · Comercial'],
+  Equipe: ['Rede Aurora, Produção', 'Rede Aurora, Técnica', 'Rede Aurora, Comercial'],
 }
 const OBS = ['Acompanhante +1', 'Acesso pela rampa', 'Retirar convite no balcão', 'Entrevista no tapete às 20h', 'Dieta vegana', 'Chega após o jornal']
 // quantos de cada categoria, somando 480

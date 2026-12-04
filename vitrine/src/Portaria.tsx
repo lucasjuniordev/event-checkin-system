@@ -16,7 +16,7 @@ function Marca({ texto, q }: { texto: string; q: string }) {
   return <>{texto.slice(0, i)}<mark>{texto.slice(i, i + q.length)}</mark>{texto.slice(i + q.length)}</>
 }
 
-export function Portaria({ vitrine = false, buscaDemo }: { vitrine?: boolean; buscaDemo?: string }) {
+export function Portaria({ vitrine = false }: { vitrine?: boolean }) {
   const { guests, marcar, adicionar, substituir, reiniciar } = useGuests()
   const [busca, setBusca] = useState('')
   const [filtro, setFiltro] = useState<Filtro>('todos')
@@ -31,8 +31,6 @@ export function Portaria({ vitrine = false, buscaDemo }: { vitrine?: boolean; bu
   const arquivoRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => { const t = setInterval(() => setHora(agora()), 5000); return () => clearInterval(t) }, [])
-  // na apresentação, a busca é digitada sozinha
-  useEffect(() => { if (buscaDemo !== undefined) { setBusca(buscaDemo); setSel(null) } }, [buscaDemo])
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 5200); return () => clearTimeout(t) }, [toast])
   // "/" leva para a busca, de qualquer lugar
   useEffect(() => {
@@ -130,7 +128,7 @@ export function Portaria({ vitrine = false, buscaDemo }: { vitrine?: boolean; bu
           <strong>{EVENTO.nome}</strong>
           <span>{EVENTO.local}, {EVENTO.data.toLocaleLowerCase('pt-BR')}</span>
         </div>
-        <span className="pt-aovivo"><i /> Portaria aberta <b>{hora}</b></span>
+        <span className="pt-aovivo">Portaria aberta <b>{hora}</b></span>
         <div className="pt-acoes">
           <button className="bt bt-fantasma" onClick={() => arquivoRef.current?.click()}>Importar planilha</button>
           <input ref={arquivoRef} type="file" hidden accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -170,7 +168,7 @@ export function Portaria({ vitrine = false, buscaDemo }: { vitrine?: boolean; bu
             )}
             {[...grupos].map(([letra, gs]) => (
               <div key={letra} className="pt-grupo" id={`l-${letra}`}>
-                <h3>{letra}<span>{gs.length}</span></h3>
+                <div className="pt-letra"><h3>{letra}</h3><span>{gs.length}</span></div>
                 <ul>
                   {gs.map((g) => (
                     <li key={g.id} id={`c-${g.id}`} className={`pt-linha${g.chegou ? ' dentro' : ''}${selecionado?.id === g.id ? ' sel' : ''}`}
@@ -215,14 +213,14 @@ export function Portaria({ vitrine = false, buscaDemo }: { vitrine?: boolean; bu
           <div className="pt-placar">
             <div className="pt-num"><strong>{dentro}</strong><span>de {total}<br />já entraram</span></div>
             <div className="pt-barra" role="progressbar" aria-label="Convidados que já entraram" aria-valuemin={0} aria-valuemax={total} aria-valuenow={dentro}>
-              <span style={{ width: `${(dentro / Math.max(total, 1)) * 100}%` }} />
+              <span style={{ transform: `scaleX(${dentro / Math.max(total, 1)})` }} />
             </div>
             <div className="pt-mini"><span>{Math.round((dentro / Math.max(total, 1)) * 100)}% da lista</span><span>{total - dentro} aguardando</span></div>
           </div>
 
           <div className="pt-bloco">
             <h4>Chegadas a cada 15 min <span>pico às {faixas[iPico]?.h}</span></h4>
-            <div className="pt-graf">
+            <div className="pt-graf" role="img" aria-label={`Chegadas a cada 15 minutos: pico às ${faixas[iPico]?.h}, com ${pico} entradas`}>
               {faixas.map((f, k) => <span key={k} className={k === iPico ? 'pico' : ''} style={{ height: `${Math.max(3, (f.v / pico) * 100)}%` }} title={`${f.h}: ${f.v}`} />)}
             </div>
             <div className="pt-eixo"><span>{faixas[0]?.h}</span><span>{faixas[Math.floor(faixas.length / 2)]?.h}</span><span>agora</span></div>
@@ -236,7 +234,7 @@ export function Portaria({ vitrine = false, buscaDemo }: { vitrine?: boolean; bu
                 return (
                   <li key={c} style={{ '--c': COR[c] } as CSSProperties}>
                     <span className="n">{c}</span>
-                    <span className="b"><i style={{ width: `${(d / Math.max(t.length, 1)) * 100}%` }} /></span>
+                    <span className="b"><i style={{ transform: `scaleX(${d / Math.max(t.length, 1)})` }} /></span>
                     <span className="v">{d}<small>/{t.length}</small></span>
                   </li>
                 )
