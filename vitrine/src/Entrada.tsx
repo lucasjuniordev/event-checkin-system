@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { CATS, COR, EVENTO, norm, type Guest } from './data'
+import { CATS, COR, EVENTO, hTexto, norm, type Guest } from './data'
 import { agora, useGuests } from './store'
 import { fontes, frente } from './badge'
 import { CredencialViva } from './Credenciais3D'
@@ -11,9 +11,9 @@ import './entrada.css'
    a portaria de verdade logo abaixo, as seis credenciais e a noite em três horários. */
 
 const NOITE = [
-  { hora: '18:00', titulo: 'A planilha entra.', texto: 'Importe a lista do Excel. Basta a coluna Nome; empresa, mesa e credencial vêm junto se estiverem lá.' },
-  { hora: '19:00', titulo: 'A porta abre.', texto: 'A busca ignora acento, Enter dá entrada e quem não está na lista é cadastrado na hora.' },
-  { hora: '23:59', titulo: 'O PDF sai.', texto: 'Quando a porta fecha, a lista dos presentes vira um PDF com o horário de cada entrada.' },
+  { hora: '18h', titulo: 'A planilha entra.', texto: 'Importe a lista do Excel. Basta a coluna Nome; empresa, mesa e credencial vêm juntas, se estiverem na planilha.' },
+  { hora: '19h', titulo: 'A porta abre.', texto: 'A busca ignora acentos, o Enter dá entrada e quem não está na lista é cadastrado na hora.' },
+  { hora: '23h59', titulo: 'O PDF sai.', texto: 'Quando a porta fecha, a lista dos presentes vira um PDF com o horário de cada entrada.' },
 ]
 
 export function Entrada() {
@@ -80,7 +80,7 @@ export function Entrada() {
 
       <footer className="en-pe container">
         <Logo />
-        <p>Demonstração com dados fictícios, salvos só neste navegador. A Rede Aurora e o Prêmio Aurora não existem; a foto foi gerada por IA no Google Flow.</p>
+        <p>Esta é uma réplica não fiel do sistema de controle de convidados que desenvolvi para os eventos da Record Brasília. Para a demonstração, ele ganhou outra marca e dados inventados: a Rede Aurora, o Prêmio Aurora e os convidados não existem. Tudo fica salvo só neste navegador, e a foto foi gerada por IA no Google Flow.</p>
       </footer>
     </div>
   )
@@ -101,9 +101,9 @@ function PortaDeTeste({ guests, marcar }: { guests: Guest[]; marcar: (id: string
   const pessoa = guests.find((g) => g.id === sel) ?? achados[0] ?? null
 
   function entrar(g: Guest) {
-    if (g.chegou) { setAviso(`${g.nome} já entrou às ${g.chegou}.`); return }
+    if (g.chegou) { setAviso(`${g.nome} já entrou às ${hTexto(g.chegou)}.`); return }
     const h = agora()
-    marcar(g.id, h); setSel(g.id); setAviso(`${g.nome} entrou às ${h}.`)
+    marcar(g.id, h); setSel(g.id); setAviso(`${g.nome} entrou às ${hTexto(h)}.`)
   }
 
   return (
@@ -125,11 +125,11 @@ function PortaDeTeste({ guests, marcar }: { guests: Guest[]; marcar: (id: string
                 <strong>{g.nome}</strong><small>{g.cat}, {g.mesa}</small>
               </button>
               {g.chegou
-                ? <span className="feito">Entrou {g.chegou}</span>
+                ? <span className="feito">Entrou às {hTexto(g.chegou)}</span>
                 : <button className="bt bt-fantasma" onClick={() => entrar(g)} aria-label={`Dar entrada a ${g.nome}`}>Dar entrada</button>}
             </li>
           ))}
-          {!achados.length && <li className="nada">Ninguém com “{busca}”. Na portaria dá para cadastrar na hora.</li>}
+          {!achados.length && <li className="nada">Ninguém com “{busca}”. Na portaria, dá para cadastrar na hora.</li>}
         </ul>
         <p className="porta-aviso" role="status">{aviso}</p>
       </div>
@@ -152,7 +152,7 @@ function Credenciais({ guests }: { guests: Guest[] }) {
     <section className="en-creds container" aria-labelledby="en-creds-t">
       <div className="en-cab">
         <h2 id="en-creds-t">Seis credenciais, uma cor cada.</h2>
-        <p>A credencial diz a quem recebe a categoria, a mesa e o recado da noite.</p>
+        <p>Quem recebe vê na credencial a categoria, a mesa e o recado da noite.</p>
       </div>
       <ul className="creds">
         {CATS.map((c, i) => (

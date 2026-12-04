@@ -33,6 +33,8 @@ function rnd(seed: number) {
 }
 
 export const hhmm = (min: number) => `${String(Math.floor(min / 60) % 24).padStart(2, '0')}:${String(Math.floor(min % 60)).padStart(2, '0')}`
+/** hora dentro de frase, no padrão brasileiro: 19:50 vira 19h50 e 20:00 vira 20h */
+export const hTexto = (h: string) => h.replace(/:00$/, 'h').replace(':', 'h')
 export const toMin = (h: string) => { const [a, b] = h.split(':').map(Number); return a * 60 + b }
 
 /** a noite na hora da demonstração: 21:40, com 2 de cada 3 já lá dentro */

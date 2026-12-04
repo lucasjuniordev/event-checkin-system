@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { CATS, COR, EVENTO, iniciais, norm, toMin, hhmm, type Cat, type Guest } from './data'
+import { CATS, COR, EVENTO, hTexto, iniciais, norm, toMin, hhmm, type Cat, type Guest } from './data'
 import { agora, useGuests } from './store'
 import { CredencialViva } from './Credenciais3D'
 import { Logo } from './Logo'
@@ -65,7 +65,7 @@ export function Portaria({ vitrine = false }: { vitrine?: boolean }) {
     } else {
       const h = agora()
       marcar(g.id, h)
-      setToast({ texto: `${g.nome} entrou às ${h}.`, desfazer: () => marcar(g.id, null) })
+      setToast({ texto: `${g.nome} entrou às ${hTexto(h)}.`, desfazer: () => marcar(g.id, null) })
     }
     setSel(g.id)
   }
@@ -79,7 +79,7 @@ export function Portaria({ vitrine = false }: { vitrine?: boolean }) {
     } else if (e.key === 'Enter' && selecionado) {
       e.preventDefault()
       // na porta, Enter só dá entrada: desfazer fica no botão, para ninguém sair da lista sem querer
-      if (selecionado.chegou) setToast({ texto: `${selecionado.nome} já entrou às ${selecionado.chegou}.` })
+      if (selecionado.chegou) setToast({ texto: `${selecionado.nome} já entrou às ${hTexto(selecionado.chegou)}.` })
       else alternar(selecionado)
     } else if (e.key === 'Escape') setBusca('')
   }
@@ -110,11 +110,11 @@ export function Portaria({ vitrine = false }: { vitrine?: boolean }) {
         const c = CATS.find((x) => norm(x) === norm(txt(l, iCat))) ?? 'Convidado'
         return { id: `p${k}`, nome: txt(l, iNome), empresa: txt(l, iEmp), cat: c, mesa: txt(l, iMesa), obs: txt(l, iObs), chegou: null }
       }).filter((g) => g.nome)
-      if (!lista.length) throw new Error(AVISO + 'Não achei nenhum nome na planilha.')
+      if (!lista.length) throw new Error(AVISO + 'Nenhum nome encontrado na planilha.')
       setImporte(lista.slice(0, 5000))
     } catch (e) {
       const m = e instanceof Error ? e.message : ''
-      setToast({ texto: m.startsWith(AVISO) ? m.slice(AVISO.length) : 'Não consegui ler esse arquivo. Envie um .xlsx com a coluna Nome.' })
+      setToast({ texto: m.startsWith(AVISO) ? m.slice(AVISO.length) : 'Não foi possível ler este arquivo. Envie um arquivo .xlsx com a coluna Nome.' })
     }
   }
 
@@ -199,7 +199,7 @@ export function Portaria({ vitrine = false }: { vitrine?: boolean }) {
             {selecionado && (
               <div className="pt-cred-acao">
                 <div>
-                  <span className="rot">{selecionado.chegou ? `Entrou às ${selecionado.chegou}` : 'Aguardando'}</span>
+                  <span className="rot">{selecionado.chegou ? `Entrou às ${hTexto(selecionado.chegou)}` : 'Aguardando'}</span>
                   <strong>{selecionado.nome}</strong>
                   {selecionado.obs && <span className="obs">{selecionado.obs}</span>}
                 </div>
@@ -219,8 +219,8 @@ export function Portaria({ vitrine = false }: { vitrine?: boolean }) {
           </div>
 
           <div className="pt-bloco">
-            <h4>Chegadas a cada 15 min <span>pico às {faixas[iPico]?.h}</span></h4>
-            <div className="pt-graf" role="img" aria-label={`Chegadas a cada 15 minutos: pico às ${faixas[iPico]?.h}, com ${pico} entradas`}>
+            <h4>Chegadas a cada 15 min <span>pico às {hTexto(faixas[iPico]?.h ?? '')}</span></h4>
+            <div className="pt-graf" role="img" aria-label={`Chegadas a cada 15 minutos: pico às ${hTexto(faixas[iPico]?.h ?? '')}, com ${pico} entradas`}>
               {faixas.map((f, k) => <span key={k} className={k === iPico ? 'pico' : ''} style={{ height: `${Math.max(3, (f.v / pico) * 100)}%` }} title={`${f.h}: ${f.v}`} />)}
             </div>
             <div className="pt-eixo"><span>{faixas[0]?.h}</span><span>{faixas[Math.floor(faixas.length / 2)]?.h}</span><span>agora</span></div>
@@ -254,7 +254,7 @@ export function Portaria({ vitrine = false }: { vitrine?: boolean }) {
           </div>
           <div className="pt-rodape">
             <span>Dados fictícios, salvos só neste navegador.</span>
-            <button className="lk" onClick={() => { if (confirm('Voltar a lista para o começo da demonstração? As mudanças feitas aqui somem.')) { reiniciar(); setSel(null) } }}>Reiniciar demo</button>
+            <button className="lk" onClick={() => { if (confirm('Voltar a lista ao início da demonstração? As mudanças feitas aqui serão perdidas.')) { reiniciar(); setSel(null) } }}>Reiniciar a demonstração</button>
           </div>
         </aside>
       </div>
@@ -266,18 +266,18 @@ export function Portaria({ vitrine = false }: { vitrine?: boolean }) {
         </div>
       )}
 
-      {novo && <NovoConvidado nome={busca} fechar={() => setNovo(false)} salvar={(g) => { const n = adicionar(g); setBusca(''); setSel(n.id); setNovo(false); setToast({ texto: `${n.nome} entrou na lista.` }) }} />}
+      {novo && <NovoConvidado nome={busca} fechar={() => setNovo(false)} salvar={(g) => { const n = adicionar(g); setBusca(''); setSel(n.id); setNovo(false); setToast({ texto: `Nome incluído na lista: ${n.nome}.` }) }} />}
 
       {importe && (
         <div className="pt-modal" role="dialog" aria-modal="true" aria-labelledby="imp-t" onClick={(e) => e.target === e.currentTarget && setImporte(null)}>
           <div className="pt-caixa">
             <p className="rot">Importar planilha</p>
             <h2 id="imp-t" className="serif">{importe.length} nomes encontrados</h2>
-            <p>A lista atual ({total} nomes, {dentro} já dentro) vai ser trocada por esta. Ninguém da planilha começa com entrada.</p>
+            <p>A lista atual ({total} nomes, {dentro} com entrada) será substituída por esta. Na lista nova, ninguém começa com entrada registrada.</p>
             <ul className="pt-previa">{importe.slice(0, 4).map((g) => <li key={g.id}><b>{g.nome}</b> {[g.empresa, g.cat].filter(Boolean).join(', ')}</li>)}{importe.length > 4 && <li>e mais {importe.length - 4}…</li>}</ul>
             <div className="pt-botoes">
               <button className="bt bt-fantasma" onClick={() => setImporte(null)}>Cancelar</button>
-              <button className="bt bt-ouro" onClick={() => { substituir(importe); setImporte(null); setSel(null); setBusca(''); setCats([]); setFiltro('todos'); setToast({ texto: `Lista trocada: ${importe.length} nomes.` }) }}>Trocar a lista</button>
+              <button className="bt bt-ouro" onClick={() => { substituir(importe); setImporte(null); setSel(null); setBusca(''); setCats([]); setFiltro('todos'); setToast({ texto: `Lista substituída: ${importe.length} nomes.` }) }}>Substituir a lista</button>
             </div>
           </div>
         </div>
@@ -286,7 +286,7 @@ export function Portaria({ vitrine = false }: { vitrine?: boolean }) {
       {/* só aparece no PDF */}
       <section className="pt-impressao" aria-hidden="true">
         <h1>{EVENTO.nome}: presentes</h1>
-        <p>{EVENTO.local}, {EVENTO.data.toLocaleLowerCase('pt-BR')}. {dentro} de {total} convidados, lista gerada às {hora}.</p>
+        <p>{EVENTO.local}, {EVENTO.data.toLocaleLowerCase('pt-BR')}. {dentro} de {total} convidados, lista gerada às {hTexto(hora)}.</p>
         <table>
           <thead><tr><th>Nome</th><th>Empresa</th><th>Credencial</th><th>Mesa</th><th>Entrada</th></tr></thead>
           <tbody>{ordenados.filter((g) => g.chegou).map((g) => <tr key={g.id}><td>{g.nome}</td><td>{g.empresa}</td><td>{g.cat}</td><td>{g.mesa}</td><td>{g.chegou}</td></tr>)}</tbody>
@@ -313,7 +313,7 @@ function NovoConvidado({ nome, fechar, salvar }: { nome: string; fechar: () => v
         <label>Observação<input maxLength={120} value={f.obs} onChange={set('obs')} placeholder="Opcional" /></label>
         <div className="pt-botoes">
           <button type="button" className="bt bt-fantasma" onClick={fechar}>Cancelar</button>
-          <button className="bt bt-ouro">Pôr na lista</button>
+          <button className="bt bt-ouro">Incluir na lista</button>
         </div>
       </form>
     </div>
