@@ -1,0 +1,82 @@
+.en { position: relative; }
+
+.en-top { position: fixed; z-index: 20; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 20px; padding: 22px max(4vw, 20px); background: linear-gradient(rgba(8, 7, 14, .75), transparent); }
+.en-marca { color: var(--tinta2); font-size: 13px; margin-right: auto; padding-left: 18px; border-left: 1px solid rgba(255, 255, 255, .18); }
+.en-marca b { color: var(--tinta); font-weight: 600; }
+
+/* palco fixo atrás dos capítulos */
+.en-palco { position: fixed; inset: 0; overflow: hidden; background: var(--noite); }
+.en-aurora { position: absolute; inset: -20%; background:
+  radial-gradient(40% 35% at 30% 20%, rgba(139, 108, 255, .35), transparent 70%),
+  radial-gradient(35% 30% at 70% 10%, rgba(95, 211, 168, .12), transparent 70%),
+  radial-gradient(45% 40% at 80% 80%, rgba(240, 198, 116, .12), transparent 70%);
+  animation: aurora 18s ease-in-out infinite alternate; }
+@keyframes aurora { to { transform: translate3d(4%, 3%, 0) rotate(4deg); } }
+.en-foto { position: absolute; inset: 0; opacity: 0; background-image: var(--img); background-size: cover; background-position: var(--foco); transform: scale(var(--z, 1.1)); filter: brightness(var(--luz)) saturate(1.05); will-change: opacity, transform; }
+.en-veu { position: absolute; inset: 0; pointer-events: none; background:
+  linear-gradient(90deg, rgba(8, 7, 14, .82) 0%, rgba(8, 7, 14, .35) 42%, transparent 70%),
+  linear-gradient(0deg, rgba(8, 7, 14, .9) 0%, transparent 30%); }
+
+/* o app de verdade dentro de uma moldura de tablet */
+.en-moldura { position: absolute; right: 4vw; top: 50%; width: min(58vw, 1040px); aspect-ratio: 1440 / 900; transform: translateY(calc(-50% + var(--sobe, 0px))); opacity: 0; z-index: 2; border-radius: 22px; padding: 10px; background: linear-gradient(160deg, #2a2438, #0d0b13); box-shadow: 0 40px 120px rgba(0, 0, 0, .65), 0 0 0 1px rgba(255, 255, 255, .08); pointer-events: none; }
+.en-janela { width: 100%; height: 100%; overflow: hidden; border-radius: 14px; container-type: inline-size; position: relative; }
+.en-janela > .pt { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; transform-origin: 0 0; transform: scale(calc(100cqw / 1440px)); transition: transform .9s cubic-bezier(.2, .7, .2, 1); }
+.en-moldura[data-quadro='painel'] .en-janela > .pt { transform-origin: 100% 68%; left: auto; right: 0; transform: scale(calc(100cqw / 1440px * 1.8)); }
+
+/* capítulos */
+.cap { position: relative; z-index: 3; height: 160vh; pointer-events: none; }
+.cap-hero { height: 140vh; }
+.cap-fim { height: 130vh; }
+.cap-in { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; padding: 0 max(5vw, 20px) 90px; }
+.cap-txt { max-width: 620px; pointer-events: auto;
+  --ent: clamp(0, (var(--p, 0) - .08) * 6, 1);
+  --sai: clamp(0, (.94 - var(--p, 0)) * 6, 1);
+  opacity: min(var(--ent), var(--sai));
+  transform: translateY(calc((1 - var(--ent)) * 28px - (1 - var(--sai)) * 28px)); }
+.cap-hero .cap-txt { --ent: 1; max-width: 680px; }
+.cap-fim .cap-txt { --sai: 1; }
+.sobre { margin: 0 0 16px; font-size: 15px; color: var(--ouro); font-weight: 500; }
+.cap h1, .cap h2 { font-family: var(--serif); font-weight: 400; letter-spacing: -.015em; line-height: .98; margin: 0; text-wrap: balance; }
+.cap h1 { font-size: clamp(3.4rem, 8.2vw, 8.4rem); }
+.cap h2 { font-size: clamp(2.6rem, 5.6vw, 5.6rem); }
+.cap-tela h2, .cap-cred h2 { font-size: clamp(2.2rem, 3.8vw, 4rem); }
+.cap-tela .cap-txt, .cap-cred .cap-txt { max-width: 440px; }
+.cap .texto { font-size: clamp(1.02rem, 1.35vw, 1.25rem); color: var(--tinta2); max-width: 34em; margin: 22px 0 0; text-wrap: pretty; }
+.cap ul { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 10px; }
+.cap li { display: flex; gap: 12px; align-items: baseline; color: var(--tinta); }
+.cap li::before { content: ''; flex: none; width: 18px; height: 1px; background: var(--ouro); transform: translateY(-4px); }
+.cap-cta { display: flex; align-items: center; gap: 22px; margin-top: 36px; }
+.rola { font-size: 13px; color: var(--apagada); display: inline-flex; align-items: center; gap: 10px; }
+.rola::before { content: ''; width: 34px; height: 1px; background: currentColor; }
+.aviso { margin-top: 26px; font-size: 13px; color: var(--apagada); max-width: 30em; }
+.cap-fim .cap-in { justify-content: center; text-align: center; }
+.cap-fim .cap-txt { max-width: 900px; }
+.cap-fim .cap-cta { justify-content: center; }
+.cap-fim .aviso { margin-inline: auto; }
+
+.cap-cred .cap-in { justify-content: space-between; }
+.cap-3d { position: relative; width: min(44vw, 640px); height: 100vh; margin-right: 4vw; pointer-events: auto;
+  opacity: min(clamp(0, (var(--p, 0) - .05) * 5, 1), clamp(0, (.96 - var(--p, 0)) * 6, 1)); }
+
+/* a barra do relógio */
+.en-barra { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; height: 86px; display: flex; align-items: center; gap: 28px; padding: 0 max(4vw, 20px); background: linear-gradient(transparent, rgba(8, 7, 14, .92) 40%); }
+.en-barra .hora { font-weight: 700; font-size: 34px; letter-spacing: -.02em; min-width: 3.1em; }
+.en-barra .conta { color: var(--tinta2); font-size: 14px; white-space: nowrap; }
+.en-barra .conta b { color: var(--ouro); font-weight: 700; font-size: 16px; display: inline-block; min-width: 2.4ch; text-align: right; }
+.en-barra .linha { position: relative; flex: 1; height: 1px; background: rgba(255, 255, 255, .16); }
+.en-barra .feito { position: absolute; left: 0; top: 0; height: 1px; background: var(--ouro); }
+.en-barra .feito::after { content: ''; position: absolute; right: -4px; top: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--ouro); }
+.en-barra .linha i { position: absolute; top: 12px; transform: translateX(-50%); font-style: normal; font-size: 11px; color: var(--apagada); }
+.en-barra .ficticio { font-size: 12px; color: var(--apagada); }
+
+@media (max-width: 900px) {
+  .en-marca, .en-barra .ficticio, .en-barra .linha { display: none; }
+  .en-moldura { left: 4vw; right: 4vw; width: auto; top: auto; bottom: 110px; transform: translateY(var(--sobe, 0px)); }
+  .cap-tela .cap-in, .cap-cred .cap-in { align-items: flex-start; padding-top: 110px; }
+  .cap-3d { position: absolute; inset: 40vh 0 80px; width: auto; height: auto; margin: 0; }
+  .en-barra { gap: 16px; }
+  .en-barra .hora { font-size: 26px; }
+}
+.cap-fim .cap-in::before { content: ''; position: absolute; inset: 15% 15% 25%; background: radial-gradient(closest-side, rgba(8, 7, 14, .7), transparent); z-index: -1; }
+.cap-fim .aviso { color: var(--tinta2); }
+.cap h2 { white-space: pre-line; }
