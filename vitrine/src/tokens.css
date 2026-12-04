@@ -16,7 +16,7 @@
   --color-accent: #f0c674; --color-accent-2: #f6d48e; --color-accent-ink: #1a1408; --color-focus: #f0c674;
   --color-violet: #8b6cff; --color-green: #5fd3a8;
   --color-ink-bright: #fffaf0; --color-on-ink: #120f19; --color-on-ink-2: #5d566b;
-  --color-placeholder: #6e6880; --color-off: #3c3747; --color-shade: #050409;
+  --color-placeholder: #6e6880; --color-field-edge: #6b6578; --color-off: #3c3747; --color-shade: #050409;
   --color-print-paper: #fffdf8; --color-print-ink: #111; --color-print-2: #555; --color-print-rule: #ddd;
   --font-display: 'Instrument Serif', ui-serif, Georgia, serif; --font-body: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
   --display-weight: 400;

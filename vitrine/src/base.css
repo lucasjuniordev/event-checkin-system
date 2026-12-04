@@ -1,7 +1,11 @@
 /* Hallmark · shape: Workbench · genre: atmospheric · theme: brand · redesign: full
  * paper: oklch(13.4% 0.016 291) · accent: oklch(84.6% 0.111 83) · display: Instrument Serif · body: Geist · hero: Stage, the door to try on the right · nav: edge-aligned, wordmark and one action · footer: a mast, wordmark over the disclaimer · signature: a porta de teste, o visitante acha um nome e carimba a credencial 3D
  * axes: night/serif/gold · posture: stage · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · waive 39b · busca de 64px e chips de 32px na portaria embutida · a portaria é o app de verdade dentro da página: a busca grande é o centro do trabalho na porta e os chips de credencial têm área de toque ampliada */
+/* Hallmark · waive 44c · hero: Stage, a porta centrada na coluna de texto inteira · a contagem de convidados que já entraram fica abaixo dos botões e faz parte da coluna; a porta de teste centra com ela, não só com o título */
+/* Hallmark · waive 83 · seis imagens em .creds geradas por frente() em badge.ts · as seis credenciais não são fotografias: é a arte que o próprio app desenha no canvas, grande o bastante para ler a categoria, a mesa e o recado */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: E, a página tinha um roteiro de rolagem com relógio; virou a porta de teste no topo e a portaria inteira logo abaixo, sem fotos em sequência */
+/* Hallmark · hero-review: fix, 5 findings, 5 resolved · finish-review: subagent, 1 recapture then fix, 7 findings, 7 resolved, gap: none · sloplint 56 e 73 conferidos à mão como falsos positivos (letras sticky presas cada uma no seu grupo; linha da lista rolável cortada pelo overflow) */
 /* Hallmark · dropped the scroll story (relógio 18:00 a 23:59, nove capítulos, credenciais flutuando, barra fixa) · o usuário pediu para tirar o cinematic */
 @import url("./tokens.css");
 
@@ -35,7 +39,7 @@ a:has(> .logo) { text-decoration: none; }
 .bt-claro { background: var(--color-ink); color: var(--color-on-ink); }
 .bt-fantasma { background: transparent; border-color: var(--color-rule-2); color: var(--color-ink); }
 .bt-g { min-height: 52px; padding: 0 28px; font-size: var(--text-md); }
-.lk { background: none; border: 0; padding: 0; color: var(--color-ink-2); text-decoration: underline; text-underline-offset: 3px; font-size: var(--text-xs); }
+.lk { white-space: nowrap; background: none; border: 0; padding: 0; color: var(--color-ink-2); text-decoration: underline; text-underline-offset: 3px; font-size: var(--text-xs); }
 
 .tres { position: absolute; inset: 0; }
 .tres canvas { display: block; width: 100%; height: 100%; }

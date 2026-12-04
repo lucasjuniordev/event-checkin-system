@@ -16,7 +16,7 @@ export function CredencialViva({ pessoa }: { pessoa: Cracha | null }) {
       if (!vivo) return
       p = palco(el, 26)
       const { scene, camera, renderer } = p
-      camera.position.set(0, -0.18, 5.1)
+      camera.position.set(0, -0.18, 4.2)
       const pivo = new THREE.Group(); pivo.position.y = 1.7; scene.add(pivo)
       const vazio = { nome: 'Selecione um nome', empresa: 'Rede Aurora', cat: 'Convidado' as const, mesa: '—', chegou: null }
       const b = credencial(ultima.current ?? vazio, { cordao: true, renderer })

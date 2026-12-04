@@ -38,7 +38,7 @@ export function Entrada() {
               <a className="bt bt-ouro bt-g" href="#/portaria">Abrir a portaria</a>
               <button className="lk" onClick={() => irPara('noite')}>Ver a portaria inteira</button>
             </div>
-            <p className="en-conta" aria-live="polite"><b>{dentro}</b> de {guests.length} convidados já entraram no {EVENTO.nome}</p>
+            <p className="en-conta"><b>{dentro}</b> de {guests.length} convidados já entraram no {EVENTO.nome}</p>
           </div>
           <PortaDeTeste guests={guests} marcar={marcar} />
         </section>
@@ -54,26 +54,27 @@ export function Entrada() {
         <Credenciais guests={guests} />
 
         <section className="en-noite container" aria-labelledby="en-noite-t">
-          <figure className="en-foto">
-            <img src="/fotos/credenciais-1280.webp" srcSet="/fotos/credenciais-1280.webp 1280w, /fotos/credenciais-2560.webp 2560w" sizes="(max-width: 60rem) 100vw, 45vw"
-              width={1280} height={720} loading="lazy" alt="Credenciais com cordão violeta arrumadas numa mesa de recepção, antes de a porta abrir" />
-          </figure>
-          <div className="en-noite-txt">
-            <h2 id="en-noite-t">Antes, durante e depois.</h2>
-            <ol>
-              {NOITE.map((n) => (
-                <li key={n.hora}>
-                  <time>{n.hora}</time>
-                  <div><h3>{n.titulo}</h3><p>{n.texto}</p></div>
-                </li>
-              ))}
-            </ol>
-          </div>
+          <h2 id="en-noite-t">Da planilha ao PDF.</h2>
+          <ol>
+            {NOITE.map((n) => (
+              <li key={n.hora}>
+                <time>{n.hora}</time>
+                <h3>{n.titulo}</h3>
+                <p>{n.texto}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <section className="en-fim container" aria-labelledby="en-fim-t">
-          <h2 id="en-fim-t">A festa acabou.<br />A lista fechou certinha.</h2>
-          <a className="bt bt-ouro bt-g" href="#/portaria">Abrir a portaria</a>
+          <figure className="en-fim-foto">
+            <img src="/fotos/fim-1280.webp" srcSet="/fotos/fim-1280.webp 1280w, /fotos/fim-2560.webp 2560w" sizes="(max-width: 85rem) 100vw, 1248px"
+              width={1280} height={714} loading="lazy" alt="Tapete vermelho com confete dourado na saída do pavilhão, à noite, depois da festa" />
+          </figure>
+          <div className="en-fim-txt">
+            <h2 id="en-fim-t">A festa acabou.<br />A lista fechou certinha.</h2>
+            <a className="bt bt-ouro bt-g" href="#/portaria">Abrir a portaria</a>
+          </div>
         </section>
       </main>
 
@@ -91,11 +92,11 @@ function PortaDeTeste({ guests, marcar }: { guests: Guest[]; marcar: (id: string
   const [sel, setSel] = useState<string | null>(null)
   const [aviso, setAviso] = useState('')
   const q = norm(busca.trim())
-  // sem busca, sugere quem estava na fila ao abrir a página e tem recado (rende uma credencial mais rica);
+  // sem busca, sugere uma pessoa de cada credencial que ainda não entrou (de preferência com recado);
   // a sugestão fica fixa, então quem acabou de entrar continua ali com o horário
-  const [fila] = useState(() => guests.filter((g) => !g.chegou && g.obs && g.cat !== 'Equipe').slice(0, 4).map((g) => g.id))
+  const [fila] = useState(() => CATS.map((c) => (guests.find((g) => !g.chegou && g.cat === c && g.obs) ?? guests.find((g) => !g.chegou && g.cat === c))?.id).filter((id): id is string => !!id))
   const achados = useMemo(() => (q
-    ? guests.filter((g) => norm(`${g.nome} ${g.empresa} ${g.mesa}`).includes(q)).slice(0, 4)
+    ? guests.filter((g) => norm(`${g.nome} ${g.empresa} ${g.mesa}`).includes(q)).slice(0, 6)
     : fila.map((id) => guests.find((g) => g.id === id)).filter((g): g is Guest => !!g)), [guests, q, fila])
   const pessoa = guests.find((g) => g.id === sel) ?? achados[0] ?? null
 
@@ -151,7 +152,7 @@ function Credenciais({ guests }: { guests: Guest[] }) {
     <section className="en-creds container" aria-labelledby="en-creds-t">
       <div className="en-cab">
         <h2 id="en-creds-t">Seis credenciais, uma cor cada.</h2>
-        <p>Quem está na frente da recepção diz a categoria, a mesa e o recado da noite.</p>
+        <p>A credencial diz a quem recebe a categoria, a mesa e o recado da noite.</p>
       </div>
       <ul className="creds">
         {CATS.map((c, i) => (

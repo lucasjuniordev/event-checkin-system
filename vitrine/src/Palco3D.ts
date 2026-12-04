@@ -21,6 +21,7 @@ export function palco(host: HTMLElement, fov = 32) {
   const tamanho = () => {
     const w = host.clientWidth, h = host.clientHeight
     renderer.setSize(w, h, false); camera.aspect = w / Math.max(h, 1); camera.updateProjectionMatrix()
+    renderer.render(scene, camera) // setSize limpa o canvas: redesenha já, sem esperar o próximo quadro
   }
   const ro = new ResizeObserver(tamanho); ro.observe(host); tamanho()
 
